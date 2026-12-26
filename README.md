@@ -1,31 +1,43 @@
 # Zalo Personal Listener + MCP Server
 
-Cầu nối tài khoản **Zalo cá nhân** với các **AI Desktop App** hỗ trợ MCP và các **LLM/REST API**.
+Cầu nối tài khoản **Zalo cá nhân** với các **AI Desktop / Web Apps** hỗ trợ MCP (**Antigravity, Claude Desktop, ChatGPT, Meta Muse, Cursor, Windsurf, VS Code, Cherry Studio**) và các **REST / LLM API**.
 
 - Đăng nhập bằng **QR Code** qua Web UI (`http://127.0.0.1:3456`), tự động mở trình duyệt khi chưa có phiên đăng nhập, tự lưu session (`data/session.json`).
 - Lắng nghe tin nhắn cá nhân & nhóm theo thời gian thực (`zca-js`), lưu lịch sử cục bộ (`data/messages.json`).
 
 ---
 
-## 1. Cài đặt & Chạy Daemon
+## 1. Kích hoạt & Chạy nhanh (từng bước)
 
-```bash
-npm install
-npm run build
-npm run start
-```
-
-Hoặc chạy **1 lệnh tự động** (tự tạo `ZALO_API_TOKEN` trong `.env`, chạy daemon, mở `cloudflared` HTTPS tunnel và copy sẵn MCP URL vào Clipboard cho **Meta Muse / ChatGPT**):
-
+### Bước 1: Vào thư mục dự án
 ```powershell
-npm run start:tunnel
+cd C:\Users\ADMIN\Desktop\zalo-mcp-listener
 ```
+*(Nếu chạy lần đầu trên máy mới chưa có `node_modules` / `dist`: chạy `npm install` rồi `npm run build`.)*
 
-Khi chạy `npm run start`, nếu chưa đăng nhập, trình duyệt sẽ tự động mở `http://127.0.0.1:3456` để bạn quét mã QR.
+### Bước 2: Khởi chạy Zalo Listener Daemon
+Chọn **1 trong 2** cách:
+
+- **Cách A — Dùng nội bộ trên máy** (cho **Antigravity, Claude Desktop, Cursor, Windsurf, VS Code**):
+  ```powershell
+  npm run start
+  ```
+- **Cách B — Có đường truyền HTTPS public** (cho **Meta Muse App, ChatGPT**):
+  ```powershell
+  npm run start:tunnel
+  ```
+  *(Tự tạo `ZALO_API_TOKEN` trong `.env`, chạy daemon, tự tải/mở `cloudflared`, copy sẵn **MCP URL** vào Clipboard và in **Bearer Token** lên màn hình.)*
+
+> Luôn giữ cửa sổ PowerShell này mở trong suốt thời gian sử dụng.
+
+### Bước 3: Quét mã QR đăng nhập Zalo (chỉ làm lần đầu)
+1. Nếu chưa có phiên đăng nhập, trình duyệt sẽ tự mở **http://127.0.0.1:3456**.
+2. Bấm **Đăng nhập bằng QR** → dùng Zalo trên điện thoại quét mã → bấm **Đăng nhập**.
+3. Khi góc trên hiện **Đã kết nối & Đang lắng nghe** (chấm xanh) là hoàn tất. Những lần chạy sau sẽ **tự động đăng nhập** từ `data/session.json`.
 
 ---
 
-## 2. Cầu nối với các AI Desktop App (MCP)
+## 2. Cầu nối với các AI Desktop & Web App (MCP)
 
 ### Nhóm 1: Antigravity, Claude Desktop, Cursor, Windsurf (`stdio` MCP)
 
@@ -45,7 +57,7 @@ Dùng chung cấu hình `mcpServers`:
 }
 ```
 
-Đặt vào file cấu hình của từng app:
+Đặt vào file cấu hình của từng app rồi khởi động lại app:
 - **Antigravity**: `~/.gemini/antigravity/mcp_config.json`
 - **Claude Desktop (Windows)**: `%APPDATA%\Claude\claude_desktop_config.json`
 - **Cursor**: `~/.cursor/mcp.json`
@@ -73,10 +85,8 @@ Tạo `.vscode/mcp.json` trong workspace:
 ### Nhóm 3: ChatGPT (Web / Desktop / Codex CLI)
 
 - **ChatGPT Web & Desktop (gói Plus/Pro/Team/Enterprise/Edu)**:
-  1. Đặt `ZALO_API_TOKEN` trong `.env` rồi khởi động lại `npm run start`.
-  2. Mở HTTPS tunnel tới cổng `3456` (ví dụ `cloudflared tunnel --url http://127.0.0.1:3456` hoặc dùng VPS có domain HTTPS).
-  3. Vào **Settings → Connectors → Developer Mode** trên ChatGPT và thêm MCP URL:
-     `https://<domain-hoac-tunnel>/mcp`
+  1. Chạy `npm run start:tunnel` ở Bước 2 (hoặc chạy trên VPS có domain HTTPS + `ZALO_API_TOKEN`).
+  2. Vào **Settings → Connectors → Developer Mode** trên ChatGPT → thêm Connector với **MCP URL**: `https://<domain-hoac-tunnel>/mcp` và **Bearer Token**: `ZALO_API_TOKEN`.
 - **OpenAI Codex CLI (`~/.codex/config.toml`)**:
   ```toml
   [mcp_servers.zalo]
@@ -87,9 +97,9 @@ Tạo `.vscode/mcp.json` trong workspace:
 ### Nhóm 4: Meta Muse (Muse App & Muse Code)
 
 - **Muse App (Settings → Connectors → Add Custom Connector)**:
-  1. Đặt `ZALO_API_TOKEN` trong `.env` rồi khởi động lại `npm run start`.
-  2. Mở HTTPS tunnel tới cổng `3456` (`cloudflared tunnel --url http://127.0.0.1:3456` hoặc dùng VPS có domain HTTPS).
-  3. Nhập **MCP Server URL**: `https://<domain-hoac-tunnel>/mcp` kèm Bearer Token `ZALO_API_TOKEN`.
+  1. Chạy `npm run start:tunnel` ở Bước 2.
+  2. Dán **MCP Server URL** (`Ctrl + V`): `https://<domain-hoac-tunnel>/mcp`.
+  3. Dán **Bearer Token**: giá trị `ZALO_API_TOKEN` hiển thị trên PowerShell (hoặc trong `.env`).
 - **Muse Code (Terminal Agent)**:
   ```json
   "mcp_servers": {
@@ -105,11 +115,11 @@ Tạo `.vscode/mcp.json` trong workspace:
 
 ### Nhóm 5: Cherry Studio / MCP Client hỗ trợ Streamable HTTP
 
-- **Streamable HTTP URL**: `http://127.0.0.1:3456/mcp` (hoặc dùng `stdio` như trên).
+- **Streamable HTTP URL**: `http://127.0.0.1:3456/mcp` (hoặc dùng `stdio` như Nhóm 1).
 
 ---
 
-## 3. Cầu nối qua API (Dành riêng cho tích hợp API & Automation)
+## 3. Cầu nối qua API (REST / OpenAPI / AI tự động trực ~4 giây)
 
 ### A. REST API & OpenAPI 3.1 (ChatGPT Custom GPT, n8n, Make, Webhook/Script)
 
@@ -122,11 +132,11 @@ Tạo `.vscode/mcp.json` trong workspace:
   - `GET /api/friends?query=...` — Tìm bạn bè
   - `GET /api/groups?query=...` — Tìm nhóm chat
   - `GET /api/users/find?phone=...` — Tìm user theo số điện thoại
-- **Bảo mật khi public qua tunnel**: Đặt `ZALO_API_TOKEN` trong `.env`, mọi request tới `/api/*` và `/mcp` sẽ yêu cầu header `Authorization: Bearer <ZALO_API_TOKEN>`.
+- **Bảo mật**: Khi đặt `ZALO_API_TOKEN` trong `.env`, các request từ bên ngoài (qua tunnel/VPS) tới `/api/*` và `/mcp` bắt buộc có `Authorization: Bearer <ZALO_API_TOKEN>`, trong khi trình duyệt local tại `127.0.0.1:3456` vẫn truy cập trực tiếp được để quét QR.
 
-### B. AI Bridge Worker (`npm run ai-bridge`) cho LLM API
+### B. AI Bridge Worker (`npm run ai-bridge`) — Tự động đọc & trả lời gần như tức thì
 
-Chạy worker nền kết nối trực tiếp với **Gemini API**, **OpenAI API**, hoặc **Claude API**:
+Chạy ở cửa sổ PowerShell thứ 2 (kiểm tra tin chưa đọc mỗi 4 giây qua **Gemini API**, **OpenAI API**, hoặc **Claude API**):
 
 ```powershell
 # Google Gemini API
