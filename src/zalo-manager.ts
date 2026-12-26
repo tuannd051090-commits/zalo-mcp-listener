@@ -1,4 +1,6 @@
 import EventEmitter from "node:events";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import QRCode from "qrcode";
 import {
   Zalo,
@@ -57,6 +59,8 @@ export class ZaloManager extends EventEmitter {
   }
 
   getStatus(): ZaloStatus {
+    const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+    const mcpStdioPath = path.join(rootDir, "dist", "mcp-stdio.js").replace(/\\/g, "/");
     return {
       state: this.state,
       listenerRunning: this.listenerRunning,
@@ -67,6 +71,7 @@ export class ZaloManager extends EventEmitter {
       unreadCount: this.store.getUnreadCount(),
       totalStoredMessages: this.store.getTotalCount(),
       daemonUrl: this.daemonUrl,
+      mcpStdioPath,
     };
   }
 

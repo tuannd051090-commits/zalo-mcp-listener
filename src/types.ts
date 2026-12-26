@@ -47,6 +47,7 @@ export interface ZaloStatus {
   unreadCount: number;
   totalStoredMessages: number;
   daemonUrl: string;
+  mcpStdioPath: string;
 }
 
 export interface FriendSummary {

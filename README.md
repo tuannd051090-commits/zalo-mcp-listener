@@ -9,24 +9,27 @@ Cầu nối tài khoản **Zalo cá nhân** với các **AI Desktop / Web Apps**
 
 ## 1. Kích hoạt & Chạy nhanh (từng bước)
 
-### Bước 1: Vào thư mục dự án
-```powershell
-cd C:\Users\ADMIN\Desktop\zalo-mcp-listener
+### Bước 1: Clone & Cài đặt (ai cũng chạy được trên Windows / macOS / Linux)
+```bash
+git clone https://github.com/ntuan25175-source/zalo-mcp-listener.git
+cd zalo-mcp-listener
+npm install
+npm run build
 ```
-*(Nếu chạy lần đầu trên máy mới chưa có `node_modules` / `dist`: chạy `npm install` rồi `npm run build`.)*
 
 ### Bước 2: Khởi chạy Zalo Listener Daemon
 Chọn **1 trong 2** cách:
 
 - **Cách A — Dùng nội bộ trên máy** (cho **Antigravity, Claude Desktop, Cursor, Windsurf, VS Code**):
-  ```powershell
+  ```bash
   npm run start
   ```
 - **Cách B — Có đường truyền HTTPS public** (cho **Meta Muse App, ChatGPT**):
-  ```powershell
-  npm run start:tunnel
-  ```
-  *(Tự tạo `ZALO_API_TOKEN` trong `.env`, chạy daemon, tự tải/mở `cloudflared`, copy sẵn **MCP URL** vào Clipboard và in **Bearer Token** lên màn hình.)*
+  - Trên **Windows**: chạy 1 lệnh tự động (tự tạo `ZALO_API_TOKEN`, tự tải `cloudflared`, copy sẵn MCP URL):
+    ```powershell
+    npm run start:tunnel
+    ```
+  - Trên **macOS / Linux**: chạy `npm run start` rồi mở tunnel bằng `cloudflared tunnel --url http://127.0.0.1:3456`.
 
 > Luôn giữ cửa sổ PowerShell này mở trong suốt thời gian sử dụng.
 
@@ -39,6 +42,8 @@ Chọn **1 trong 2** cách:
 
 ## 2. Cầu nối với các AI Desktop & Web App (MCP)
 
+> **Mẹo nhanh:** Khi bạn mở `http://127.0.0.1:3456`, giao diện Web sẽ **tự động điền đúng đường dẫn tuyệt đối trên máy của bạn** và có sẵn nút **Copy cấu hình MCP** cho từng app. Dưới đây là mẫu cấu hình (thay `<PATH_TO_REPO>` bằng thư mục bạn vừa clone):
+
 ### Nhóm 1: Antigravity, Claude Desktop, Cursor, Windsurf (`stdio` MCP)
 
 Dùng chung cấu hình `mcpServers`:
@@ -48,7 +53,7 @@ Dùng chung cấu hình `mcpServers`:
   "mcpServers": {
     "zalo": {
       "command": "node",
-      "args": ["C:/Users/ADMIN/Desktop/zalo-mcp-listener/dist/mcp-stdio.js"],
+      "args": ["<PATH_TO_REPO>/dist/mcp-stdio.js"],
       "env": {
         "ZALO_DAEMON_URL": "http://127.0.0.1:3456"
       }
@@ -73,7 +78,7 @@ Tạo `.vscode/mcp.json` trong workspace:
     "zalo": {
       "type": "stdio",
       "command": "node",
-      "args": ["C:/Users/ADMIN/Desktop/zalo-mcp-listener/dist/mcp-stdio.js"],
+      "args": ["<PATH_TO_REPO>/dist/mcp-stdio.js"],
       "env": {
         "ZALO_DAEMON_URL": "http://127.0.0.1:3456"
       }
@@ -91,7 +96,7 @@ Tạo `.vscode/mcp.json` trong workspace:
   ```toml
   [mcp_servers.zalo]
   command = "node"
-  args = ["C:/Users/ADMIN/Desktop/zalo-mcp-listener/dist/mcp-stdio.js"]
+  args = ["<PATH_TO_REPO>/dist/mcp-stdio.js"]
   ```
 
 ### Nhóm 4: Meta Muse (Muse App & Muse Code)
@@ -105,7 +110,7 @@ Tạo `.vscode/mcp.json` trong workspace:
   "mcp_servers": {
     "zalo": {
       "command": "node",
-      "args": ["C:/Users/ADMIN/Desktop/zalo-mcp-listener/dist/mcp-stdio.js"],
+      "args": ["<PATH_TO_REPO>/dist/mcp-stdio.js"],
       "env": {
         "ZALO_DAEMON_URL": "http://127.0.0.1:3456"
       }

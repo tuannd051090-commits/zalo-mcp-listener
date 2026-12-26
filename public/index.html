@@ -209,6 +209,7 @@
         </div>
         <div id="desktopDesc" class="muted" style="margin-bottom:6px;"></div>
         <pre id="desktopSnippet"></pre>
+        <button class="secondary" style="margin-top:6px;" onclick="copyText('desktopSnippet', this)">Copy cấu hình MCP</button>
 
         <hr style="border-color: var(--border); margin: 20px 0;" />
         <h2>2. Cầu nối qua API (REST / LLM API)</h2>
@@ -220,6 +221,7 @@
         </div>
         <div id="apiDesc" class="muted" style="margin-bottom:6px;"></div>
         <pre id="apiSnippet"></pre>
+        <button class="secondary" style="margin-top:6px;" onclick="copyText('apiSnippet', this)">Copy cấu hình API</button>
       </div>
 
       <div class="card">
@@ -249,13 +251,30 @@
     const apiSnippet = document.getElementById("apiSnippet");
     const apiDesc = document.getElementById("apiDesc");
 
-    const STDIO_ENTRY = {
-      command: "node",
-      args: ["C:/Users/ADMIN/Desktop/zalo-mcp-listener/dist/mcp-stdio.js"],
-      env: { ZALO_DAEMON_URL: "http://127.0.0.1:3456" }
-    };
+    let currentStdioPath = "<PATH_TO_REPO>/dist/mcp-stdio.js";
+    let currentDaemonUrl = "http://127.0.0.1:3456";
+    let activeDesktopTab = "antigravity";
 
-    const DESKTOP_CONFIGS = {
+    function getStdioEntry() {
+      return {
+        command: "node",
+        args: [currentStdioPath],
+        env: { ZALO_DAEMON_URL: currentDaemonUrl }
+      };
+    }
+
+    function copyText(elementId, btn) {
+      const text = document.getElementById(elementId).textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = "Đã copy!";
+        setTimeout(() => { btn.textContent = orig; }, 1500);
+      });
+    }
+
+    function getDesktopConfigs() {
+      const STDIO_ENTRY = getStdioEntry();
+      return {
       antigravity: {
         desc: "Antigravity (~/.gemini/antigravity/mcp_config.json):",
         code: JSON.stringify({ mcpServers: { zalo: STDIO_ENTRY } }, null, 2)
@@ -276,7 +295,7 @@
           "2) OpenAI Codex CLI (~/.codex/config.toml - stdio local):",
           "   [mcp_servers.zalo]",
           "   command = \"node\"",
-          "   args = [\"C:/Users/ADMIN/Desktop/zalo-mcp-listener/dist/mcp-stdio.js\"]"
+          "   args = [\"" + currentStdioPath + "\"]"
         ].join("\n")
       },
       muse: {
@@ -309,13 +328,14 @@
         desc: "Cherry Studio (Settings → MCP Servers → Add Server):",
         code: [
           "Type: Streamable HTTP (hoặc stdio)",
-          "URL:  http://127.0.0.1:3456/mcp",
+          "URL:  " + currentDaemonUrl + "/mcp",
           "",
           "Hoặc dùng stdio:",
           JSON.stringify(STDIO_ENTRY, null, 2)
         ].join("\n")
       }
-    };
+      };
+    }
 
     const API_CONFIGS = {
       rest: {
@@ -363,7 +383,9 @@
     };
 
     function showDesktopBridge(name) {
-      const item = DESKTOP_CONFIGS[name] || DESKTOP_CONFIGS.antigravity;
+      activeDesktopTab = name || activeDesktopTab;
+      const configs = getDesktopConfigs();
+      const item = configs[activeDesktopTab] || configs.antigravity;
       desktopDesc.textContent = item.desc;
       desktopSnippet.textContent = item.code;
     }
@@ -378,6 +400,11 @@
     showApiBridge("rest");
 
     function renderStatus(s) {
+      if (s.mcpStdioPath && s.mcpStdioPath !== currentStdioPath) {
+        currentStdioPath = s.mcpStdioPath;
+        currentDaemonUrl = s.daemonUrl || currentDaemonUrl;
+        showDesktopBridge(activeDesktopTab);
+      }
       statusDot.className = "dot";
       if (s.state === "connected") {
         statusDot.classList.add("connected");
