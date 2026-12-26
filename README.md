@@ -64,7 +64,21 @@ Tạo `.vscode/mcp.json` trong workspace:
 }
 ```
 
-### Nhóm 3: Cherry Studio / MCP Client hỗ trợ Streamable HTTP
+### Nhóm 3: ChatGPT (Web / Desktop / Codex CLI)
+
+- **ChatGPT Web & Desktop (gói Plus/Pro/Team/Enterprise/Edu)**:
+  1. Đặt `ZALO_API_TOKEN` trong `.env` rồi khởi động lại `npm run start`.
+  2. Mở HTTPS tunnel tới cổng `3456` (ví dụ `cloudflared tunnel --url http://127.0.0.1:3456` hoặc dùng VPS có domain HTTPS).
+  3. Vào **Settings → Connectors → Developer Mode** trên ChatGPT và thêm MCP URL:
+     `https://<domain-hoac-tunnel>/mcp`
+- **OpenAI Codex CLI (`~/.codex/config.toml`)**:
+  ```toml
+  [mcp_servers.zalo]
+  command = "node"
+  args = ["C:/Users/ADMIN/.gemini/antigravity/scratch/zalo-mcp-listener/dist/mcp-stdio.js"]
+  ```
+
+### Nhóm 4: Cherry Studio / MCP Client hỗ trợ Streamable HTTP
 
 - **Streamable HTTP URL**: `http://127.0.0.1:3456/mcp` (hoặc dùng `stdio` như trên).
 

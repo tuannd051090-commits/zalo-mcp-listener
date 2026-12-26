@@ -196,10 +196,11 @@
         <div id="errorArea" class="error-banner" style="display:none;"></div>
 
         <hr style="border-color: var(--border); margin: 20px 0;" />
-        <h2>1. Cầu nối AI Desktop Apps (MCP)</h2>
+        <h2>1. Cầu nối AI Desktop &amp; Web Apps (MCP)</h2>
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
           <button class="secondary" onclick="showDesktopBridge('antigravity')">Antigravity</button>
           <button class="secondary" onclick="showDesktopBridge('claude')">Claude Desktop</button>
+          <button class="secondary" onclick="showDesktopBridge('chatgpt')">ChatGPT</button>
           <button class="secondary" onclick="showDesktopBridge('cursor')">Cursor</button>
           <button class="secondary" onclick="showDesktopBridge('windsurf')">Windsurf</button>
           <button class="secondary" onclick="showDesktopBridge('vscode')">VS Code</button>
@@ -261,6 +262,21 @@
       claude: {
         desc: "Claude Desktop (%APPDATA%\\\\Claude\\\\claude_desktop_config.json):",
         code: JSON.stringify({ mcpServers: { zalo: STDIO_ENTRY } }, null, 2)
+      },
+      chatgpt: {
+        desc: "ChatGPT Web/Desktop (Developer Mode - Remote MCP) hoặc Codex CLI:",
+        code: [
+          "1) ChatGPT Web & Desktop (Settings -> Connectors -> Developer Mode):",
+          "   - Dat ZALO_API_TOKEN trong .env, mo HTTPS tunnel:",
+          "     cloudflared tunnel --url http://127.0.0.1:3456",
+          "   - Them Connector URL:",
+          "     https://<domain-hoac-tunnel>/mcp",
+          "",
+          "2) OpenAI Codex CLI (~/.codex/config.toml - stdio local):",
+          "   [mcp_servers.zalo]",
+          "   command = \"node\"",
+          "   args = [\"C:/Users/ADMIN/.gemini/antigravity/scratch/zalo-mcp-listener/dist/mcp-stdio.js\"]"
+        ].join("\n")
       },
       cursor: {
         desc: "Cursor (~/.cursor/mcp.json):",
