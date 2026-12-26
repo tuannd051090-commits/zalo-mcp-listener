@@ -1,0 +1,38 @@
+{
+  "name": "zalo-mcp-listener",
+  "version": "1.0.0",
+  "description": "Personal Zalo listener + MCP Server for AI Desktop apps (Antigravity, Claude Desktop, Cursor)",
+  "type": "module",
+  "main": "dist/daemon.js",
+  "bin": {
+    "zalo-listener": "dist/daemon.js",
+    "zalo-mcp": "dist/mcp-stdio.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx watch src/daemon.ts",
+    "start": "node dist/daemon.js",
+    "mcp": "node dist/mcp-stdio.js",
+    "mcp:dev": "tsx src/mcp-stdio.ts",
+    "ai-bridge": "node dist/ai-bridge.js",
+    "ai-bridge:dev": "tsx src/ai-bridge.ts",
+    "test": "vitest run"
+  },
+  "keywords": ["zalo", "mcp", "zca-js", "ai", "listener", "model-context-protocol"],
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "express": "^5.3.0",
+    "qrcode": "^1.5.4",
+    "zca-js": "^2.4.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^25.6.0",
+    "@types/qrcode": "^1.5.6",
+    "tsx": "^4.21.0",
+    "typescript": "^6.0.2",
+    "vitest": "^4.1.4"
+  }
+}

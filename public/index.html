@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zalo Personal Listener + MCP Portal</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #0068ff;
+      --primary-hover: #0054d1;
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    h1 { font-size: 1.4rem; margin: 0; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.connected { background: var(--success); }
+    .dot.qr { background: var(--warn); }
+    .dot.error { background: var(--danger); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      margin: 0 0 12px 0;
+    }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: var(--primary-hover); }
+    button.secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    button.danger {
+      background: var(--danger);
+    }
+    .qr-box {
+      margin-top: 16px;
+      text-align: center;
+      padding: 16px;
+      background: #0b1220;
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+    }
+    .qr-box img {
+      max-width: 220px;
+      border-radius: 8px;
+      background: #fff;
+      padding: 8px;
+    }
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: #0b1220;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .profile img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--border);
+    }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .messages {
+      max-height: 420px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #0b1220;
+      border: 1px solid var(--border);
+    }
+    .msg.self {
+      border-color: #1d4ed8;
+      background: #0f1f3d;
+    }
+    .msg-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    pre {
+      background: #0b1220;
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.8rem;
+      border: 1px solid var(--border);
+    }
+    .error-banner {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--danger);
+      color: #fecaca;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Zalo Personal Listener &amp; MCP Portal</h1>
+        <div class="muted">Đăng nhập Zalo cá nhân bằng QR &amp; kết nối với AI Desktop App qua MCP</div>
+      </div>
+      <div class="badge">
+        <span id="statusDot" class="dot"></span>
+        <span id="statusText">Đang tải...</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Tài khoản Zalo cá nhân</h2>
+        <div id="accountArea"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <button id="btnLoginQr" onclick="startQr()">Đăng nhập bằng QR</button>
+          <button id="btnLogout" class="danger" onclick="logout()" style="display:none;">Đăng xuất</button>
+        </div>
+        <div id="qrArea" class="qr-box" style="display:none;"></div>
+        <div id="errorArea" class="error-banner" style="display:none;"></div>
+
+        <hr style="border-color: var(--border); margin: 20px 0;" />
+        <h2>1. Cầu nối AI Desktop Apps (MCP)</h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+          <button class="secondary" onclick="showDesktopBridge('antigravity')">Antigravity</button>
+          <button class="secondary" onclick="showDesktopBridge('claude')">Claude Desktop</button>
+          <button class="secondary" onclick="showDesktopBridge('cursor')">Cursor</button>
+          <button class="secondary" onclick="showDesktopBridge('windsurf')">Windsurf</button>
+          <button class="secondary" onclick="showDesktopBridge('vscode')">VS Code</button>
+          <button class="secondary" onclick="showDesktopBridge('cherrystudio')">Cherry Studio</button>
+        </div>
+        <div id="desktopDesc" class="muted" style="margin-bottom:6px;"></div>
+        <pre id="desktopSnippet"></pre>
+
+        <hr style="border-color: var(--border); margin: 20px 0;" />
+        <h2>2. Cầu nối qua API (REST / LLM API)</h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+          <button class="secondary" onclick="showApiBridge('rest')">REST &amp; OpenAPI</button>
+          <button class="secondary" onclick="showApiBridge('gemini_api')">Gemini API</button>
+          <button class="secondary" onclick="showApiBridge('openai_api')">OpenAI API</button>
+          <button class="secondary" onclick="showApiBridge('claude_api')">Claude API</button>
+        </div>
+        <div id="apiDesc" class="muted" style="margin-bottom:6px;"></div>
+        <pre id="apiSnippet"></pre>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h2 style="margin:0;">Tin nhắn gần đây (<span id="msgCount">0</span>)</h2>
+          <button class="secondary" onclick="loadMessages()">Làm mới</button>
+        </div>
+        <div id="messagesList" class="messages">
+          <div class="muted">Chưa có tin nhắn nào được ghi nhận.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const accountArea = document.getElementById("accountArea");
+    const qrArea = document.getElementById("qrArea");
+    const errorArea = document.getElementById("errorArea");
+    const btnLoginQr = document.getElementById("btnLoginQr");
+    const btnLogout = document.getElementById("btnLogout");
+    const messagesList = document.getElementById("messagesList");
+    const msgCount = document.getElementById("msgCount");
+    const desktopSnippet = document.getElementById("desktopSnippet");
+    const desktopDesc = document.getElementById("desktopDesc");
+    const apiSnippet = document.getElementById("apiSnippet");
+    const apiDesc = document.getElementById("apiDesc");
+
+    const STDIO_ENTRY = {
+      command: "node",
+      args: ["C:/Users/ADMIN/.gemini/antigravity/scratch/zalo-mcp-listener/dist/mcp-stdio.js"],
+      env: { ZALO_DAEMON_URL: "http://127.0.0.1:3456" }
+    };
+
+    const DESKTOP_CONFIGS = {
+      antigravity: {
+        desc: "Antigravity (~/.gemini/antigravity/mcp_config.json):",
+        code: JSON.stringify({ mcpServers: { zalo: STDIO_ENTRY } }, null, 2)
+      },
+      claude: {
+        desc: "Claude Desktop (%APPDATA%\\\\Claude\\\\claude_desktop_config.json):",
+        code: JSON.stringify({ mcpServers: { zalo: STDIO_ENTRY } }, null, 2)
+      },
+      cursor: {
+        desc: "Cursor (~/.cursor/mcp.json):",
+        code: JSON.stringify({ mcpServers: { zalo: STDIO_ENTRY } }, null, 2)
+      },
+      windsurf: {
+        desc: "Windsurf (~/.codeium/windsurf/mcp_config.json):",
+        code: JSON.stringify({ mcpServers: { zalo: STDIO_ENTRY } }, null, 2)
+      },
+      vscode: {
+        desc: "VS Code (.vscode/mcp.json):",
+        code: JSON.stringify({ servers: { zalo: { type: "stdio", ...STDIO_ENTRY } } }, null, 2)
+      },
+      cherrystudio: {
+        desc: "Cherry Studio (Settings → MCP Servers → Add Server):",
+        code: [
+          "Type: Streamable HTTP (hoặc stdio)",
+          "URL:  http://127.0.0.1:3456/mcp",
+          "",
+          "Hoặc dùng stdio:",
+          JSON.stringify(STDIO_ENTRY, null, 2)
+        ].join("\n")
+      }
+    };
+
+    const API_CONFIGS = {
+      rest: {
+        desc: "Local REST API & OpenAPI 3.1 (dùng cho ChatGPT Custom GPT, n8n, script):",
+        code: [
+          "OpenAPI 3.1 Schema: GET  http://127.0.0.1:3456/openapi.json",
+          "Streamable HTTP MCP:     http://127.0.0.1:3456/mcp",
+          "",
+          "REST Endpoints:",
+          "  GET  /api/status",
+          "  GET  /api/messages?unreadOnly=true&limit=50",
+          "  POST /api/messages/send   { threadId, message, threadType }",
+          "  GET  /api/friends?query=...",
+          "  GET  /api/groups?query=...",
+          "  GET  /api/users/find?phone=090..."
+        ].join("\n")
+      },
+      gemini_api: {
+        desc: "Google Gemini API Worker (tự động đọc/gợi ý hoặc trả lời Zalo):",
+        code: [
+          "$env:AI_PROVIDER=\"gemini\"",
+          "$env:GEMINI_API_KEY=\"YOUR_GEMINI_API_KEY\"",
+          "$env:AI_AUTO_REPLY=\"false\"   # đổi thành true để tự động gửi",
+          "npm run ai-bridge"
+        ].join("\n")
+      },
+      openai_api: {
+        desc: "OpenAI / ChatGPT API Worker (tương thích OpenAI, Ollama, LM Studio):",
+        code: [
+          "$env:AI_PROVIDER=\"openai\"",
+          "$env:OPENAI_API_KEY=\"YOUR_OPENAI_API_KEY\"",
+          "$env:AI_AUTO_REPLY=\"false\"   # đổi thành true để tự động gửi",
+          "npm run ai-bridge"
+        ].join("\n")
+      },
+      claude_api: {
+        desc: "Anthropic Claude API Worker:",
+        code: [
+          "$env:AI_PROVIDER=\"claude\"",
+          "$env:ANTHROPIC_API_KEY=\"YOUR_ANTHROPIC_API_KEY\"",
+          "$env:AI_AUTO_REPLY=\"false\"   # đổi thành true để tự động gửi",
+          "npm run ai-bridge"
+        ].join("\n")
+      }
+    };
+
+    function showDesktopBridge(name) {
+      const item = DESKTOP_CONFIGS[name] || DESKTOP_CONFIGS.antigravity;
+      desktopDesc.textContent = item.desc;
+      desktopSnippet.textContent = item.code;
+    }
+
+    function showApiBridge(name) {
+      const item = API_CONFIGS[name] || API_CONFIGS.rest;
+      apiDesc.textContent = item.desc;
+      apiSnippet.textContent = item.code;
+    }
+
+    showDesktopBridge("antigravity");
+    showApiBridge("rest");
+
+    function renderStatus(s) {
+      statusDot.className = "dot";
+      if (s.state === "connected") {
+        statusDot.classList.add("connected");
+        statusText.textContent = s.listenerRunning ? "Đã kết nối & Đang lắng nghe" : "Đã kết nối";
+      } else if (s.state === "qr_ready" || s.state === "qr_scanned") {
+        statusDot.classList.add("qr");
+        statusText.textContent = s.state === "qr_scanned" ? "Đã quét QR - Xác nhận trên điện thoại" : "Chờ quét mã QR";
+      } else if (s.state === "error" || s.state === "qr_declined") {
+        statusDot.classList.add("error");
+        statusText.textContent = "Lỗi / Bị từ chối";
+      } else {
+        statusText.textContent = "Chưa đăng nhập (" + s.state + ")";
+      }
+
+      if (s.account) {
+        accountArea.innerHTML = `
+          <div class="profile">
+            ${s.account.avatar ? `<img src="${s.account.avatar}" alt="avatar" />` : ""}
+            <div>
+              <div><strong>${escapeHtml(s.account.name)}</strong></div>
+              <div class="muted">UID: ${escapeHtml(s.account.uid || "N/A")} · Chưa đọc: ${s.unreadCount}</div>
+            </div>
+          </div>
+        `;
+        btnLoginQr.style.display = "none";
+        btnLogout.style.display = "inline-block";
+      } else {
+        accountArea.innerHTML = `<div class="muted">Chưa có phiên đăng nhập Zalo. Bấm "Đăng nhập bằng QR" và quét bằng app Zalo trên điện thoại.</div>`;
+        btnLoginQr.style.display = "inline-block";
+        btnLogout.style.display = "none";
+      }
+
+      if (s.qrImageDataUrl && s.state === "qr_ready") {
+        qrArea.style.display = "block";
+        qrArea.innerHTML = `<img src="${s.qrImageDataUrl}" alt="Zalo QR" /><div class="muted" style="margin-top:8px;">Mở Zalo trên điện thoại → Quét mã QR</div>`;
+      } else if (s.state === "qr_scanned" && s.scannedProfile) {
+        qrArea.style.display = "block";
+        qrArea.innerHTML = `<div><strong>${escapeHtml(s.scannedProfile.displayName)}</strong> đã quét QR.<br/><span class="muted">Vui lòng bấm "Đăng nhập" trên điện thoại.</span></div>`;
+      } else {
+        qrArea.style.display = "none";
+      }
+
+      if (s.lastError) {
+        errorArea.style.display = "block";
+        errorArea.textContent = s.lastError;
+      } else {
+        errorArea.style.display = "none";
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function renderMessages(msgs) {
+      msgCount.textContent = msgs.length;
+      if (!msgs.length) {
+        messagesList.innerHTML = `<div class="muted">Chưa có tin nhắn nào được ghi nhận.</div>`;
+        return;
+      }
+      messagesList.innerHTML = msgs
+        .slice()
+        .reverse()
+        .map((m) => {
+          const time = new Date(m.timestamp).toLocaleTimeString("vi-VN");
+          const tag = m.threadType === "group" ? "Nhóm" : "Cá nhân";
+          return `
+            <div class="msg ${m.isSelf ? "self" : ""}">
+              <div class="msg-head">
+                <span><strong>${escapeHtml(m.senderName)}</strong> · ${tag} (${escapeHtml(m.threadId)})</span>
+                <span>${time}</span>
+              </div>
+              <div>${escapeHtml(m.content)}</div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    async function startQr() {
+      const res = await fetch("/api/login/qr", { method: "POST" });
+      renderStatus(await res.json());
+    }
+
+    async function logout() {
+      const res = await fetch("/api/logout", { method: "POST" });
+      renderStatus(await res.json());
+    }
+
+    async function loadMessages() {
+      const res = await fetch("/api/messages?limit=50");
+      const data = await res.json();
+      renderMessages(data.messages || []);
+    }
+
+    const evtSource = new EventSource("/api/events");
+    evtSource.addEventListener("status", (e) => renderStatus(JSON.parse(e.data)));
+    evtSource.addEventListener("message", () => loadMessages());
+
+    loadMessages();
+  </script>
+</body>
+</html>
