@@ -12,6 +12,7 @@
     "build": "tsc",
     "dev": "tsx watch src/daemon.ts",
     "start": "node dist/daemon.js",
+    "start:tunnel": "powershell -ExecutionPolicy Bypass -File scripts/start-tunnel.ps1",
     "mcp": "node dist/mcp-stdio.js",
     "mcp:dev": "tsx src/mcp-stdio.ts",
     "ai-bridge": "node dist/ai-bridge.js",

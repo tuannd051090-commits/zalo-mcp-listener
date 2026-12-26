@@ -15,6 +15,12 @@ npm run build
 npm run start
 ```
 
+Hoặc chạy **1 lệnh tự động** (tự tạo `ZALO_API_TOKEN` trong `.env`, chạy daemon, mở `cloudflared` HTTPS tunnel và copy sẵn MCP URL vào Clipboard cho **Meta Muse / ChatGPT**):
+
+```powershell
+npm run start:tunnel
+```
+
 Khi chạy `npm run start`, nếu chưa đăng nhập, trình duyệt sẽ tự động mở `http://127.0.0.1:3456` để bạn quét mã QR.
 
 ---
