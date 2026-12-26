@@ -78,7 +78,26 @@ Tạo `.vscode/mcp.json` trong workspace:
   args = ["C:/Users/ADMIN/.gemini/antigravity/scratch/zalo-mcp-listener/dist/mcp-stdio.js"]
   ```
 
-### Nhóm 4: Cherry Studio / MCP Client hỗ trợ Streamable HTTP
+### Nhóm 4: Meta Muse (Muse App & Muse Code)
+
+- **Muse App (Settings → Connectors → Add Custom Connector)**:
+  1. Đặt `ZALO_API_TOKEN` trong `.env` rồi khởi động lại `npm run start`.
+  2. Mở HTTPS tunnel tới cổng `3456` (`cloudflared tunnel --url http://127.0.0.1:3456` hoặc dùng VPS có domain HTTPS).
+  3. Nhập **MCP Server URL**: `https://<domain-hoac-tunnel>/mcp` kèm Bearer Token `ZALO_API_TOKEN`.
+- **Muse Code (Terminal Agent)**:
+  ```json
+  "mcp_servers": {
+    "zalo": {
+      "command": "node",
+      "args": ["C:/Users/ADMIN/.gemini/antigravity/scratch/zalo-mcp-listener/dist/mcp-stdio.js"],
+      "env": {
+        "ZALO_DAEMON_URL": "http://127.0.0.1:3456"
+      }
+    }
+  }
+  ```
+
+### Nhóm 5: Cherry Studio / MCP Client hỗ trợ Streamable HTTP
 
 - **Streamable HTTP URL**: `http://127.0.0.1:3456/mcp` (hoặc dùng `stdio` như trên).
 

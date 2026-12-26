@@ -201,6 +201,7 @@
           <button class="secondary" onclick="showDesktopBridge('antigravity')">Antigravity</button>
           <button class="secondary" onclick="showDesktopBridge('claude')">Claude Desktop</button>
           <button class="secondary" onclick="showDesktopBridge('chatgpt')">ChatGPT</button>
+          <button class="secondary" onclick="showDesktopBridge('muse')">Meta Muse</button>
           <button class="secondary" onclick="showDesktopBridge('cursor')">Cursor</button>
           <button class="secondary" onclick="showDesktopBridge('windsurf')">Windsurf</button>
           <button class="secondary" onclick="showDesktopBridge('vscode')">VS Code</button>
@@ -276,6 +277,20 @@
           "   [mcp_servers.zalo]",
           "   command = \"node\"",
           "   args = [\"C:/Users/ADMIN/.gemini/antigravity/scratch/zalo-mcp-listener/dist/mcp-stdio.js\"]"
+        ].join("\n")
+      },
+      muse: {
+        desc: "Meta Muse App (Custom Connector - Remote MCP) hoặc Muse Code:",
+        code: [
+          "1) Muse App (Settings -> Connectors -> Add Custom Connector):",
+          "   - Dat ZALO_API_TOKEN trong .env, mo HTTPS tunnel:",
+          "     cloudflared tunnel --url http://127.0.0.1:3456",
+          "   - Nhap MCP Server URL:",
+          "     https://<domain-hoac-tunnel>/mcp",
+          "   - Auth: Bearer <ZALO_API_TOKEN>",
+          "",
+          "2) Muse Code (Terminal Agent - mcp_servers):",
+          JSON.stringify({ mcp_servers: { zalo: STDIO_ENTRY } }, null, 2)
         ].join("\n")
       },
       cursor: {
