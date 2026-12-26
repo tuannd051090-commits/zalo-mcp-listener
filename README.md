@@ -36,7 +36,7 @@ Dùng chung cấu hình `mcpServers`:
   "mcpServers": {
     "zalo": {
       "command": "node",
-      "args": ["C:/Users/ADMIN/.gemini/antigravity/scratch/zalo-mcp-listener/dist/mcp-stdio.js"],
+      "args": ["C:/Users/ADMIN/Desktop/zalo-mcp-listener/dist/mcp-stdio.js"],
       "env": {
         "ZALO_DAEMON_URL": "http://127.0.0.1:3456"
       }
@@ -61,7 +61,7 @@ Tạo `.vscode/mcp.json` trong workspace:
     "zalo": {
       "type": "stdio",
       "command": "node",
-      "args": ["C:/Users/ADMIN/.gemini/antigravity/scratch/zalo-mcp-listener/dist/mcp-stdio.js"],
+      "args": ["C:/Users/ADMIN/Desktop/zalo-mcp-listener/dist/mcp-stdio.js"],
       "env": {
         "ZALO_DAEMON_URL": "http://127.0.0.1:3456"
       }
@@ -81,7 +81,7 @@ Tạo `.vscode/mcp.json` trong workspace:
   ```toml
   [mcp_servers.zalo]
   command = "node"
-  args = ["C:/Users/ADMIN/.gemini/antigravity/scratch/zalo-mcp-listener/dist/mcp-stdio.js"]
+  args = ["C:/Users/ADMIN/Desktop/zalo-mcp-listener/dist/mcp-stdio.js"]
   ```
 
 ### Nhóm 4: Meta Muse (Muse App & Muse Code)
@@ -95,7 +95,7 @@ Tạo `.vscode/mcp.json` trong workspace:
   "mcp_servers": {
     "zalo": {
       "command": "node",
-      "args": ["C:/Users/ADMIN/.gemini/antigravity/scratch/zalo-mcp-listener/dist/mcp-stdio.js"],
+      "args": ["C:/Users/ADMIN/Desktop/zalo-mcp-listener/dist/mcp-stdio.js"],
       "env": {
         "ZALO_DAEMON_URL": "http://127.0.0.1:3456"
       }
