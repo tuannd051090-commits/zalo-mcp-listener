@@ -54,6 +54,10 @@ app.use((req, res, next) => {
 app.use((req, res, next) => {
   if (!API_TOKEN) return next();
   if (!req.path.startsWith("/api/") && req.path !== "/mcp") return next();
+  const isForwarded = Boolean(req.headers["cf-connecting-ip"] || req.headers["x-forwarded-for"]);
+  const remoteIp = req.socket.remoteAddress ?? "";
+  const isDirectLocal = !isForwarded && (remoteIp === "127.0.0.1" || remoteIp === "::1" || remoteIp === "::ffff:127.0.0.1");
+  if (isDirectLocal) return next();
   const auth = req.headers.authorization ?? "";
   const queryToken = typeof req.query.token === "string" ? req.query.token : "";
   if (auth === `Bearer ${API_TOKEN}` || queryToken === API_TOKEN) {

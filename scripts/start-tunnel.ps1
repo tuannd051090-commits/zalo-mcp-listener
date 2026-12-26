@@ -63,32 +63,33 @@ try {
     # 5. Start cloudflared tunnel and capture public URL
     Write-Host "[Auto] Starting Cloudflare Tunnel..." -ForegroundColor Cyan
     $TunnelUrl = $null
-    $psi = New-Object System.Diagnostics.ProcessStartInfo
-    $psi.FileName = $CfPath
-    $psi.Arguments = "tunnel --url http://${HostAddr}:${Port}"
-    $psi.RedirectStandardError = $true
-    $psi.RedirectStandardOutput = $true
-    $psi.UseShellExecute = $false
-    $psi.CreateNoWindow = $true
+    $CfLog = Join-Path $RepoRoot "cloudflared.log"
+    if (Test-Path $CfLog) { Remove-Item $CfLog -Force -ErrorAction SilentlyContinue }
+    $CfProc = Start-Process -FilePath $CfPath -ArgumentList "tunnel --url http://${HostAddr}:${Port} --logfile `"$CfLog`"" -PassThru -NoNewWindow
 
-    $CfProc = [System.Diagnostics.Process]::Start($psi)
-
+    $Printed = $false
     while (-not $CfProc.HasExited) {
-        $line = $CfProc.StandardError.ReadLine()
-        if ($null -eq $line) { break }
-        if (-not $TunnelUrl -and $line -match "(https://[a-zA-Z0-9-]+\.trycloudflare\.com)") {
-            $TunnelUrl = $Matches[1]
-            $McpUrl = "$TunnelUrl/mcp"
-            try { Set-Clipboard -Value $McpUrl } catch {}
-            Write-Host ""
-            Write-Host "==========================================================" -ForegroundColor Green
-            Write-Host " SAN SANG KET NOI META MUSE / CHATGPT:" -ForegroundColor Green
-            Write-Host " MCP URL (da copy vao Clipboard): $McpUrl" -ForegroundColor Yellow
-            Write-Host " Bearer Token (ZALO_API_TOKEN)  : $Token" -ForegroundColor Yellow
-            Write-Host "==========================================================" -ForegroundColor Green
-            Write-Host " Nhan Ctrl+C de dung ca Daemon va Tunnel." -ForegroundColor DarkGray
-            Write-Host ""
+        if (-not $Printed -and (Test-Path $CfLog)) {
+            $logText = Get-Content $CfLog -Raw -ErrorAction SilentlyContinue
+            if ($logText -match "(https://[a-zA-Z0-9-]+\.trycloudflare\.com)") {
+                $TunnelUrl = $Matches[1]
+                $McpUrl = "$TunnelUrl/mcp"
+                try { Set-Clipboard -Value $McpUrl } catch {}
+                Write-Host ""
+                Write-Host "==========================================================" -ForegroundColor Green
+                Write-Host " SAN SANG KET NOI META MUSE / CHATGPT:" -ForegroundColor Green
+                Write-Host " MCP URL (da copy vao Clipboard): $McpUrl" -ForegroundColor Yellow
+                Write-Host " Bearer Token (ZALO_API_TOKEN)  : $Token" -ForegroundColor Yellow
+                Write-Host "==========================================================" -ForegroundColor Green
+                Write-Host " Giu cua so nay mo! Nhan Ctrl+C de dung ca Daemon va Tunnel." -ForegroundColor DarkGray
+                Write-Host ""
+                $Printed = $true
+            }
         }
+        Start-Sleep -Milliseconds 500
+    }
+    if ($CfProc.HasExited) {
+        Write-Host "[!] cloudflared exited with code $($CfProc.ExitCode)." -ForegroundColor Red
     }
 } finally {
     if ($CfProc -and -not $CfProc.HasExited) {
