@@ -39,16 +39,20 @@ if (-not (Test-Path (Join-Path $RepoRoot "dist\daemon.js"))) {
     npm run build
 }
 
-# 3. Check cloudflared
+# 3. Check cloudflared (PATH or local bin/cloudflared.exe)
+$LocalBinDir = Join-Path $RepoRoot "bin"
+$LocalCfExe = Join-Path $LocalBinDir "cloudflared.exe"
 $Cf = Get-Command cloudflared -ErrorAction SilentlyContinue
-if (-not $Cf) {
-    Write-Host "[Auto] cloudflared not found. Installing via winget..." -ForegroundColor Yellow
-    winget install --id Cloudflare.cloudflared --accept-source-agreements --accept-package-agreements
-    $Cf = Get-Command cloudflared -ErrorAction SilentlyContinue
-    if (-not $Cf) {
-        Write-Host "[!] Please restart PowerShell so 'cloudflared' is in PATH, then run again." -ForegroundColor Red
-        exit 1
-    }
+$CfPath = if ($Cf) { $Cf.Source } elseif (Test-Path $LocalCfExe) { $LocalCfExe } else { $null }
+
+if (-not $CfPath) {
+    Write-Host "[Auto] Downloading cloudflared.exe directly from GitHub..." -ForegroundColor Yellow
+    New-Item -ItemType Directory -Path $LocalBinDir -Force | Out-Null
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $DownloadUrl = "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe"
+    Invoke-WebRequest -Uri $DownloadUrl -OutFile $LocalCfExe -UseBasicParsing
+    $CfPath = $LocalCfExe
+    Write-Host "[Auto] Downloaded to $LocalCfExe" -ForegroundColor Green
 }
 
 # 4. Start Zalo Daemon in background
@@ -60,7 +64,7 @@ try {
     Write-Host "[Auto] Starting Cloudflare Tunnel..." -ForegroundColor Cyan
     $TunnelUrl = $null
     $psi = New-Object System.Diagnostics.ProcessStartInfo
-    $psi.FileName = $Cf.Source
+    $psi.FileName = $CfPath
     $psi.Arguments = "tunnel --url http://${HostAddr}:${Port}"
     $psi.RedirectStandardError = $true
     $psi.RedirectStandardOutput = $true
