@@ -18,6 +18,12 @@ npm run build
 ```
 
 ### Bước 2: Khởi chạy Zalo Listener Daemon
+**Cách đơn giản nhất (Windows):** Bấm đúp trực tiếp vào file `.bat` trong thư mục dự án (tự cài `node_modules` & tự build nếu là lần đầu):
+- `1-Chay-Zalo-Listener.bat`: Chạy Zalo Listener nội bộ (dùng cho **Antigravity, Claude Desktop, Cursor, Windsurf, VS Code**).
+- `2-Chay-Zalo-Tunnel-Muse-ChatGPT.bat`: Chạy Zalo Listener + Cloudflare HTTPS Tunnel (dùng cho **Meta Muse App, ChatGPT**).
+- `3-Bat-Antigravity-Watcher.bat`: Chạy event-driven watcher đánh thức Antigravity khi có tin Zalo mới.
+
+Hoặc chạy bằng dòng lệnh:
 Chọn **1 trong 2** cách:
 
 - **Cách A — Dùng nội bộ trên máy** (cho **Antigravity, Claude Desktop, Cursor, Windsurf, VS Code**):
