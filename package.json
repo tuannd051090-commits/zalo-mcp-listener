@@ -19,6 +19,8 @@
     "ai-bridge:dev": "tsx src/ai-bridge.ts",
     "watch:antigravity": "node dist/antigravity-watcher.js",
     "watch:antigravity:dev": "tsx src/antigravity-watcher.ts",
+    "watch:all": "node dist/multi-watcher.js",
+    "watch:all:dev": "tsx src/multi-watcher.ts",
     "test": "vitest run"
   },
   "keywords": ["zalo", "mcp", "zca-js", "ai", "listener", "model-context-protocol"],

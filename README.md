@@ -22,6 +22,7 @@ npm run build
 - `1-Chay-Zalo-Listener.bat`: Chạy Zalo Listener nội bộ (dùng cho **Antigravity, Claude Desktop, Cursor, Windsurf, VS Code**).
 - `2-Chay-Zalo-Tunnel-Muse-ChatGPT.bat`: Chạy Zalo Listener + Cloudflare HTTPS Tunnel (dùng cho **Meta Muse App, ChatGPT**).
 - `3-Bat-Antigravity-Watcher.bat`: Chạy event-driven watcher đánh thức Antigravity khi có tin Zalo mới.
+- `4-Bat-Watcher-ChatGPT-Claude.bat`: Chạy event-driven watcher đa mục tiêu cho **ChatGPT, Claude, Antigravity** (hoặc thông báo Windows + copy prompt sẵn vào Clipboard).
 
 Hoặc chạy bằng dòng lệnh:
 Chọn **1 trong 2** cách:
@@ -171,6 +172,14 @@ npm run watch:antigravity
 ```
 
 *(Nếu chạy ở PowerShell ngoài Antigravity, điền `ANTIGRAVITY_LS_ADDRESS` và `ANTIGRAVITY_CSRF_TOKEN` vào `.env` trước khi chạy.)*
+
+### D. Event-driven Watcher cho ChatGPT & Claude (`npm run watch:all` / `4-Bat-Watcher-ChatGPT-Claude.bat`)
+
+Vì **ChatGPT App/Web** và **Claude Desktop/Web** không mở local HTTP API để tạo hội thoại tự động như Antigravity, [src/multi-watcher.ts](src/multi-watcher.ts) hỗ trợ cấu hình `WATCH_TARGETS` trong `.env` (chỉ kích hoạt khi thực sự có tin nhắn Zalo mới):
+- `desktop-notify` (mặc định): Hiện thông báo góc màn hình Windows, tự copy sẵn prompt kèm nội dung tin nhắn vào Clipboard (có thể đặt `WATCH_OPEN_APP=chatgpt` hoặc `claude` để tự mở tab nếu muốn), bạn chỉ cần `Ctrl + V` vào ChatGPT/Claude.
+- `chatgpt-api`: Gọi **OpenAI / ChatGPT API** (`OPENAI_API_KEY`) ngay khi có tin mới để soạn nháp hoặc tự động trả lời (`WATCH_AUTO_REPLY=true`).
+- `claude-api`: Gọi **Anthropic Claude API** (`ANTHROPIC_API_KEY`) ngay khi có tin mới để soạn nháp hoặc tự động trả lời (`WATCH_AUTO_REPLY=true`).
+- `antigravity`: Gọi `ConversationService/CreateConversation` của Antigravity.
 
 ---
 
