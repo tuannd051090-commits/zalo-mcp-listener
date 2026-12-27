@@ -154,6 +154,18 @@ $env:AI_PROVIDER="openai"; $env:OPENAI_API_KEY="..."; $env:AI_AUTO_REPLY="false"
 $env:AI_PROVIDER="claude"; $env:ANTHROPIC_API_KEY="..."; $env:AI_AUTO_REPLY="false"; npm run ai-bridge
 ```
 
+### C. Event-driven Antigravity Watcher (`npm run watch:antigravity`) — Tự đánh thức Antigravity khi có tin Zalo mới
+
+Thay vì để AI chạy vòng lặp tốn token, script [src/antigravity-watcher.ts](src/antigravity-watcher.ts) chỉ poll local miễn phí (`GET /api/messages?unreadOnly=true`) mỗi 3 giây. **Chỉ khi thực sự có tin nhắn mới**, nó mới gọi `ConversationService/CreateConversation` (HTTP+JSON local) để tạo hội thoại cho Antigravity xử lý/gợi ý trả lời (hoặc tự trả lời nếu đặt `AGY_AUTO_REPLY=true`).
+
+Chạy từ terminal bên trong Antigravity (nơi `ANTIGRAVITY_LS_ADDRESS` và `ANTIGRAVITY_CSRF_TOKEN` được tự động cấp):
+
+```bash
+npm run watch:antigravity
+```
+
+*(Nếu chạy ở PowerShell ngoài Antigravity, điền `ANTIGRAVITY_LS_ADDRESS` và `ANTIGRAVITY_CSRF_TOKEN` vào `.env` trước khi chạy.)*
+
 ---
 
 ## 4. Các MCP Tools có sẵn
