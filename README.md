@@ -13,9 +13,9 @@ Cầu nối tài khoản **Zalo cá nhân** với các **AI Desktop / Web Apps**
 ```bash
 git clone https://github.com/ntuan25175-source/zalo-mcp-listener.git
 cd zalo-mcp-listener
-npm install
-npm run build
 ```
+- **Trên Windows:** bấm đúp file `0-Cai-Dat-Lan-Dau.bat` (tự kiểm tra Node.js, tạo `.env` + `ZALO_API_TOKEN`, chạy `npm install` và `npm run build`).
+- **Trên macOS / Linux:** chạy `npm install && npm run build`.
 
 ### Bước 2: Khởi chạy Zalo Listener Daemon
 **Cách đơn giản nhất (Windows):** Bấm đúp trực tiếp vào file `.bat` trong thư mục dự án (tự cài `node_modules` & tự build nếu là lần đầu):
