@@ -36,7 +36,13 @@ if errorlevel 1 goto :err
 
 echo [3/4] Dang cai dat thu vien npm install...
 call npm install
-if errorlevel 1 goto :err
+if errorlevel 1 (
+  echo [Canh bao] npm install gap loi, dang thu lai voi --legacy-peer-deps...
+  if exist "package-lock.json" del /f /q "package-lock.json"
+  if exist "node_modules" rmdir /s /q "node_modules"
+  call npm install --legacy-peer-deps
+  if errorlevel 1 goto :err
+)
 
 echo [4/4] Dang build TypeScript...
 call npm run build
