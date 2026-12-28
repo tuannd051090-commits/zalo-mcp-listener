@@ -161,6 +161,18 @@ function notifyDesktopAndClipboard(title: string, promptText: string, openWebApp
     } else if (openWebApp === "claude") {
       execFile("cmd", ["/c", "start", "", "https://claude.ai"], { windowsHide: true }, () => {});
     }
+  } else if (process.platform === "darwin") {
+    const child = execFile("pbcopy", () => {});
+    child.stdin?.end(promptText);
+    const safeTitle = title.replace(/"/g, '\\"');
+    execFile("osascript", ["-e", `display notification "Da copy prompt vao Clipboard" with title "${safeTitle}"`], () => {});
+    if (openWebApp === "chatgpt") execFile("open", ["https://chatgpt.com"], () => {});
+    else if (openWebApp === "claude") execFile("open", ["https://claude.ai"], () => {});
+  } else {
+    const safeTitle = title.replace(/"/g, '\\"');
+    execFile("notify-send", [safeTitle, "Da copy prompt vao Clipboard (hoac xem console)"], () => {});
+    if (openWebApp === "chatgpt") execFile("xdg-open", ["https://chatgpt.com"], () => {});
+    else if (openWebApp === "claude") execFile("xdg-open", ["https://claude.ai"], () => {});
   }
 }
 
@@ -207,6 +219,15 @@ async function handleBatch(config: MultiWatcherConfig, fresh: StoredMessage[]): 
 async function main() {
   loadDotEnvIfPresent();
   const config = readMultiConfig();
+
+  if (config.targets.includes("chatgpt-api") && !config.openaiApiKey) {
+    console.error("[Multi Watcher] Missing OPENAI_API_KEY in .env (required for WATCH_TARGETS=chatgpt-api).");
+    process.exit(1);
+  }
+  if (config.targets.includes("claude-api") && !config.anthropicApiKey) {
+    console.error("[Multi Watcher] Missing ANTHROPIC_API_KEY in .env (required for WATCH_TARGETS=claude-api).");
+    process.exit(1);
+  }
 
   console.log(
     `[Multi Watcher] Listening at ${config.daemonUrl} | targets=${config.targets.join(",")} | poll=${config.pollIntervalMs}ms | autoReply=${config.autoReply}`
