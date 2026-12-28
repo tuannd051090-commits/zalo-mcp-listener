@@ -63,8 +63,7 @@ echo ==========================================================
 echo   Cac buoc tiep theo - bam dup file .bat tuong ung:
 echo   - 1-Chay-Zalo-Listener.bat           : Dung cho Antigravity, Claude, Cursor, Windsurf, VS Code
 echo   - 2-Chay-Zalo-Tunnel-Muse-ChatGPT.bat: Dung cho Meta Muse App, ChatGPT
-echo   - 3-Bat-Antigravity-Watcher.bat      : Tu danh thuc Antigravity khi co tin Zalo moi
-echo   - 4-Bat-Watcher-ChatGPT-Claude.bat   : Danh thuc ChatGPT / Claude / Thong bao Desktop
+echo   - 3-Bat-Watcher-ChatGPT-Claude.bat   : Danh thuc ChatGPT / Claude / Thong bao Desktop
 echo ==========================================================
 echo.
 pause
