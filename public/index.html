@@ -292,31 +292,32 @@
         code: JSON.stringify({ mcpServers: { zalo: STDIO_ENTRY } }, null, 2)
       },
       chatgpt: {
-        desc: "ChatGPT Web/Desktop (Developer Mode - Remote MCP) hoặc Codex CLI:",
+        desc: "Hướng dẫn nhanh cho ChatGPT Web/Desktop (3 bước) hoặc Codex CLI:",
         code: [
-          "1) ChatGPT Web & Desktop (Settings -> Connectors -> Developer Mode):",
-          "   - Dat ZALO_API_TOKEN trong .env, mo HTTPS tunnel:",
-          "     cloudflared tunnel --url http://127.0.0.1:3456",
-          "   - Them Connector URL:",
-          "     https://<domain-hoac-tunnel>/mcp",
+          "=== CACH DE NHAT CHO CHATGPT (Plus/Pro/Team) ===",
+          "Buoc 1: Bam dup file '2-Chay-Zalo-Tunnel-Muse-ChatGPT.bat'",
+          "        (Tu tao Token, bat Zalo, mo HTTPS & copy san MCP URL)",
+          "Buoc 2: Mo ChatGPT -> Settings -> Connectors -> Bat Developer Mode",
+          "Buoc 3: Bam Create / Add Connector:",
+          "        - MCP URL: bam Ctrl + V (link https://...trycloudflare.com/mcp)",
+          "        - Bearer Token: dan ma ZALO_API_TOKEN hien tren man hinh (hoac file .env)",
           "",
-          "2) OpenAI Codex CLI (~/.codex/config.toml - stdio local):",
-          "   [mcp_servers.zalo]",
-          "   command = \"node\"",
-          "   args = [\"" + currentStdioPath + "\"]"
+          "=== Hoac dung OpenAI Codex CLI (~/.codex/config.toml) ===",
+          "[mcp_servers.zalo]",
+          "command = \"node\"",
+          "args = [\"" + currentStdioPath + "\"]"
         ].join("\n")
       },
       muse: {
-        desc: "Meta Muse App (Custom Connector - Remote MCP) hoặc Muse Code:",
+        desc: "Hướng dẫn nhanh cho Meta Muse App (3 bước) hoặc Muse Code:",
         code: [
-          "1) Muse App (Settings -> Connectors -> Add Custom Connector):",
-          "   - Dat ZALO_API_TOKEN trong .env, mo HTTPS tunnel:",
-          "     cloudflared tunnel --url http://127.0.0.1:3456",
-          "   - Nhap MCP Server URL:",
-          "     https://<domain-hoac-tunnel>/mcp",
-          "   - Auth: Bearer <ZALO_API_TOKEN>",
+          "=== CACH DE NHAT CHO META MUSE APP ===",
+          "Buoc 1: Bam dup file '2-Chay-Zalo-Tunnel-Muse-ChatGPT.bat'",
+          "        (Tu tao Token, bat Zalo, mo HTTPS & copy san MCP URL)",
+          "Buoc 2: Mo Muse -> Settings -> Connectors -> Add Custom Connector",
+          "Buoc 3: Dan MCP URL (Ctrl + V) va Bearer Token (ZALO_API_TOKEN trong .env)",
           "",
-          "2) Muse Code (Terminal Agent - mcp_servers):",
+          "=== Hoac dung Muse Code (mcp_servers) ===",
           JSON.stringify({ mcp_servers: { zalo: STDIO_ENTRY } }, null, 2)
         ].join("\n")
       },
