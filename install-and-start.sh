@@ -32,5 +32,11 @@ if [ ! -f "dist/daemon.js" ]; then
   npm run build
 fi
 
+if [ -f "skills/zalo-auto-reply/SKILL.md" ] && [ -d "$HOME/.gemini" ]; then
+  mkdir -p "$HOME/.gemini/config/skills/zalo-auto-reply"
+  cp "skills/zalo-auto-reply/SKILL.md" "$HOME/.gemini/config/skills/zalo-auto-reply/SKILL.md"
+  echo "[Skill] Installed zalo-auto-reply skill into Antigravity!"
+fi
+
 echo "[Start] Starting Zalo Personal Listener..."
 npm run start
