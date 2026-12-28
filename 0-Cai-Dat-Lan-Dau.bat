@@ -48,6 +48,14 @@ echo [4/4] Dang build TypeScript...
 call npm run build
 if errorlevel 1 goto :err
 
+if exist "skills\zalo-auto-reply\SKILL.md" (
+  if exist "%USERPROFILE%\.gemini" (
+    if not exist "%USERPROFILE%\.gemini\config\skills\zalo-auto-reply" mkdir "%USERPROFILE%\.gemini\config\skills\zalo-auto-reply" >nul 2>nul
+    copy /Y "skills\zalo-auto-reply\SKILL.md" "%USERPROFILE%\.gemini\config\skills\zalo-auto-reply\SKILL.md" >nul 2>nul
+    echo [Skill] Da cai dat skill zalo-auto-reply vao Antigravity!
+  )
+)
+
 echo.
 echo ==========================================================
 echo   CAI DAT HOAN TAT!

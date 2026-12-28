@@ -161,19 +161,25 @@ $env:AI_PROVIDER="openai"; $env:OPENAI_API_KEY="..."; $env:AI_AUTO_REPLY="false"
 $env:AI_PROVIDER="claude"; $env:ANTHROPIC_API_KEY="..."; $env:AI_AUTO_REPLY="false"; npm run ai-bridge
 ```
 
-### C. Event-driven Antigravity Watcher (`npm run watch:antigravity`) — Tự đánh thức Antigravity khi có tin Zalo mới
+### C. Dùng Skill `zalo-auto-reply` trong Antigravity (Khuyên dùng — 0 token khi rảnh)
+
+Đây là cách **dễ nhất** trên mọi máy (không cần cấu hình `ANTIGRAVITY_LS_ADDRESS` hay `ANTIGRAVITY_CSRF_TOKEN`):
+
+1. **Cài Skill vào Antigravity** (file `0-Cai-Dat-Lan-Dau.bat` trên Windows sẽ tự copy giúp bạn; hoặc copy thủ công thư mục `skills/zalo-auto-reply` vào):
+   - **Windows:** `%USERPROFILE%\.gemini\config\skills\zalo-auto-reply`
+   - **macOS / Linux:** `~/.gemini/config/skills/zalo-auto-reply`
+2. **Đảm bảo đã gắn MCP `zalo`** trong `~/.gemini/config/mcp_config.json` (hoặc `~/.gemini/antigravity/mcp_config.json`) trỏ tới `<PATH_TO_REPO>/dist/mcp-stdio.js`.
+3. **Bật Zalo Listener:** Chạy `1-Chay-Zalo-Listener.bat` (hoặc `npm run start`).
+4. **Ra lệnh trong Antigravity:** Nhắn *"Trực và trả lời tin nhắn Zalo giúp tôi"* (hoặc *"Lắng nghe tin nhắn Zalo mới"*). Antigravity sẽ tự chạy vòng lặp local (không tốn token khi không có tin) và tự thức dậy trả lời ngay khi có tin nhắn mới.
+
+### D. Event-driven Antigravity Watcher (`npm run watch:antigravity` / `3-Bat-Antigravity-Watcher.bat`)
 
 Thay vì để AI chạy vòng lặp tốn token, script [src/antigravity-watcher.ts](src/antigravity-watcher.ts) chỉ poll local miễn phí (`GET /api/messages?unreadOnly=true`) mỗi 3 giây. **Chỉ khi thực sự có tin nhắn mới**, nó mới gọi `ConversationService/CreateConversation` (HTTP+JSON local) để tạo hội thoại cho Antigravity xử lý/gợi ý trả lời (hoặc tự trả lời nếu đặt `AGY_AUTO_REPLY=true`).
 
-Chạy từ terminal bên trong Antigravity (nơi `ANTIGRAVITY_LS_ADDRESS` và `ANTIGRAVITY_CSRF_TOKEN` được tự động cấp):
+- Chạy từ terminal **bên trong Antigravity** (nơi `ANTIGRAVITY_LS_ADDRESS` và `ANTIGRAVITY_CSRF_TOKEN` được tự động cấp): `npm run watch:antigravity`.
+- Nếu muốn bấm đúp `3-Bat-Antigravity-Watcher.bat` từ bên ngoài: lấy 2 biến đó từ terminal trong Antigravity (`echo $env:ANTIGRAVITY_LS_ADDRESS`, `echo $env:ANTIGRAVITY_CSRF_TOKEN`) và dán vào `.env` (lưu ý: 2 giá trị này đổi mới mỗi lần tắt mở lại Antigravity).
 
-```bash
-npm run watch:antigravity
-```
-
-*(Nếu chạy ở PowerShell ngoài Antigravity, điền `ANTIGRAVITY_LS_ADDRESS` và `ANTIGRAVITY_CSRF_TOKEN` vào `.env` trước khi chạy.)*
-
-### D. Event-driven Watcher cho ChatGPT & Claude (`npm run watch:all` / `4-Bat-Watcher-ChatGPT-Claude.bat`)
+### E. Event-driven Watcher cho ChatGPT & Claude (`npm run watch:all` / `4-Bat-Watcher-ChatGPT-Claude.bat`)
 
 Vì **ChatGPT App/Web** và **Claude Desktop/Web** không mở local HTTP API để tạo hội thoại tự động như Antigravity, [src/multi-watcher.ts](src/multi-watcher.ts) hỗ trợ cấu hình `WATCH_TARGETS` trong `.env` (chỉ kích hoạt khi thực sự có tin nhắn Zalo mới):
 - `desktop-notify` (mặc định): Hiện thông báo góc màn hình Windows, tự copy sẵn prompt kèm nội dung tin nhắn vào Clipboard (có thể đặt `WATCH_OPEN_APP=chatgpt` hoặc `claude` để tự mở tab nếu muốn), bạn chỉ cần `Ctrl + V` vào ChatGPT/Claude.
