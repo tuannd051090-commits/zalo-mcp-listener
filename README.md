@@ -49,7 +49,7 @@ Chọn **1 trong 2** cách:
 
 ## 2. Cầu nối với các AI Desktop & Web App (MCP)
 
-> **Mẹo nhanh:** Khi bạn mở `http://127.0.0.1:3456`, giao diện Web sẽ **tự động điền đúng đường dẫn tuyệt đối trên máy của bạn** và có sẵn nút **Copy cấu hình MCP** cho từng app. Dưới đây là mẫu cấu hình (thay `<PATH_TO_REPO>` bằng thư mục bạn vừa clone):
+> **Mẹo nhanh nhất:** Khi bạn mở `http://127.0.0.1:3456`, giao diện Web sẽ **tự động điền đúng đường dẫn tuyệt đối trên máy của bạn** và có sẵn nút **Copy cấu hình MCP** (riêng tab **Antigravity** có sẵn **Prompt cài tự động** — chỉ cần copy dán vào khung chat Antigravity là AI tự cài MCP + Skill giúp bạn). Dưới đây là mẫu cấu hình (thay `<PATH_TO_REPO>` bằng thư mục bạn vừa clone/giải nén):
 
 ### Nhóm 1: Antigravity, Claude Desktop, Cursor, Windsurf (`stdio` MCP)
 

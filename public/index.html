@@ -274,10 +274,18 @@
 
     function getDesktopConfigs() {
       const STDIO_ENTRY = getStdioEntry();
+      const repoRoot = currentStdioPath.replace(/\/dist\/mcp-stdio\.js$/, "");
+      const antigravityPrompt = [
+        "Hãy cài đặt Zalo MCP Server và skill zalo-auto-reply giúp tôi:",
+        "1. Thêm MCP server \"zalo\" vào cấu hình MCP của Antigravity (~/.gemini/antigravity/mcp_config.json và ~/.gemini/config/mcp_config.json nếu có):",
+        "   " + JSON.stringify(STDIO_ENTRY),
+        "2. Copy file \"" + repoRoot + "/skills/zalo-auto-reply/SKILL.md\" vào \"~/.gemini/config/skills/zalo-auto-reply/SKILL.md\".",
+        "3. Kiểm tra lại kết nối và báo tôi khi hoàn tất."
+      ].join("\n");
       return {
       antigravity: {
-        desc: "Antigravity (~/.gemini/antigravity/mcp_config.json):",
-        code: JSON.stringify({ mcpServers: { zalo: STDIO_ENTRY } }, null, 2)
+        desc: "Copy Prompt bên dưới dán thẳng vào Antigravity để AI tự cài MCP & Skill (hoặc tự dán JSON ở dưới):",
+        code: antigravityPrompt + "\n\n--- Hoặc tự dán vào mcp_config.json ---\n" + JSON.stringify({ mcpServers: { zalo: STDIO_ENTRY } }, null, 2)
       },
       claude: {
         desc: "Claude Desktop (%APPDATA%\\\\Claude\\\\claude_desktop_config.json):",
