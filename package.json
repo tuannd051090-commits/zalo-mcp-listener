@@ -24,6 +24,9 @@
     "test": "vitest run"
   },
   "keywords": ["zalo", "mcp", "zca-js", "ai", "listener", "model-context-protocol"],
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
