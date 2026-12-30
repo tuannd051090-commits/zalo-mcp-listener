@@ -11,7 +11,7 @@ Cầu nối tài khoản **Zalo cá nhân** với các **AI Desktop / Web Apps**
 
 ### Bước 1: Clone & Cài đặt (ai cũng chạy được trên Windows / macOS / Linux)
 ```bash
-git clone https://github.com/ntuan25175-source/zalo-mcp-listener.git
+git clone https://github.com/tuannd051090-commits/zalo-mcp-listener.git
 cd zalo-mcp-listener
 ```
 - **Trên Windows:** bấm đúp file `0-Cai-Dat-Lan-Dau.bat` (tự kiểm tra Node.js, tạo `.env` + `ZALO_API_TOKEN`, chạy `npm install` — tự fallback `--legacy-peer-deps` nếu gặp lỗi `edgesOut` — và `npm run build`).
